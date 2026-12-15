@@ -1,0 +1,10 @@
+group:   ab.jpm
+name:    lib
+version: 1.0
+
+modules:
+  - http
+  - io
+  - logger
+  - server
+  - util

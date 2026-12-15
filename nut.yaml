@@ -1,0 +1,25 @@
+group:   ab
+name:    java-properties
+version: 1.0
+packaging: dir
+
+mainClass: ab.jpm.Main
+
+
+properties:
+  targetDirectory: target
+  sourceDirectory: src/main/java
+  testSourceDirectory: src/test/java
+  resourceDirectory: src/main/resources
+  testResourceDirectory: src/test/resources
+  outputDirectory: target/classes
+  testOutputDirectory: target/test-classes
+
+dependencies:
+  - /ab/jpm/http-1.0.jar
+  - /ab/jpm/io-1.0.jar
+  - /ab/jpm/logger-1.0.jar
+  - /ab/jpm/server-1.0.jar
+  - /ab/jpm/util-1.0.jar
+  - /org/slf4j/slf4j-api/2.0.13/slf4j-api-2.0.13.jar
+

@@ -1,3 +1,10 @@
+
+# Generic files to ignore
+*~
+*.swp
+
+# Maven target
+target
 # Compiled class file
 *.class
 

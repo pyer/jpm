@@ -1,0 +1,265 @@
+//
+// ========================================================================
+// Copyright (c) 1995 Mort Bay Consulting Pty Ltd and others.
+//
+// This program and the accompanying materials are made available under the
+// terms of the Eclipse Public License v. 2.0 which is available at
+// https://www.eclipse.org/legal/epl-2.0, or the Apache License, Version 2.0
+// which is available at https://www.apache.org/licenses/LICENSE-2.0.
+//
+// SPDX-License-Identifier: EPL-2.0 OR Apache-2.0
+// ========================================================================
+//
+
+package ab.jpm.io;
+
+import java.io.Closeable;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.SocketAddress;
+import java.nio.ByteBuffer;
+import java.nio.channels.ReadPendingException;
+import java.nio.channels.WritePendingException;
+import java.security.cert.X509Certificate;
+
+import ab.jpm.util.Callback;
+import ab.jpm.util.thread.Invocable;
+
+/**
+ * <p>EndPoint is the abstraction for I/O communication using bytes.</p>
+ * <p>All the I/O methods are non-blocking; reads may return {@code 0}
+ * bytes read, and flushes/writes may write {@code 0} bytes.</p>
+ * <p>Applications are notified of read readiness by registering a
+ * {@link Callback} via {@link #fillInterested(Callback)}, and then
+ * using {@link #fill(ByteBuffer)} to read the available bytes.</p>
+ * <p>Application may use {@link #flush(ByteBuffer...)} to transmit bytes;
+ * if the flush does not transmit all the bytes, applications must
+ * arrange to resume flushing when it will be possible to transmit more
+ * bytes.
+ * Alternatively, applications may use {@link #write(Callback, ByteBuffer...)}
+ * and be notified via the {@link Callback} when the write completes
+ * (i.e. all the buffers have been flushed), either successfully or
+ * with a failure.</p>
+ * <p>While all the I/O methods are non-blocking, they can be easily
+ * converted to blocking using either {@link ab.jpm.util.Blocker}
+ * or {@link Callback.Completable}:</p>
+ * <pre>{@code
+ * EndPoint endPoint = ...;
+ *
+ * // Block until read ready with Blocker.
+ * try (Blocker.Callback blocker = Blocker.callback())
+ * {
+ *     endPoint.fillInterested(blocker);
+ *     blocker.block();
+ * }
+ *
+ * // Block until write complete with Callback.Completable.
+ * Callback.Completable completable = new Callback.Completable();
+ * endPoint.write(completable, byteBuffer);
+ * completable.get();
+ * }</pre>
+ */
+public interface EndPoint extends Closeable
+{
+    /**
+     * @return the local SocketAddress to which this {@code EndPoint} is bound or {@code null}
+     * if this {@code EndPoint} is not bound to a Socket address.
+     */
+    SocketAddress getLocalSocketAddress();
+
+    /**
+     * @return The remote SocketAddress to which this {@code EndPoint} is connected, or {@code null}
+     * if this {@code EndPoint} is not connected to a Socket address.
+     */
+    SocketAddress getRemoteSocketAddress();
+
+    /**
+     * @return whether this EndPoint is open
+     */
+    boolean isOpen();
+
+    /**
+     * @return the epoch time in milliseconds when this EndPoint was created
+     */
+    long getCreatedTimeStamp();
+
+    /**
+     * <p>Shuts down the output.</p>
+     * <p>This call indicates that no more data will be sent from this endpoint and
+     * that the remote endpoint should read an EOF once all previously sent data has been
+     * read. Shutdown may be done either at the TCP/IP level, as a protocol exchange
+     * (for example, TLS close handshake) or both.</p>
+     * <p>If the endpoint has {@link #isInputShutdown()} true, then this call has the
+     * same effect as {@link #close()}.</p>
+     */
+    void shutdownOutput();
+
+    /**
+     * <p>Tests if output is shutdown.</p>
+     * <p>The output is shutdown by a call to {@link #shutdownOutput()}
+     * or {@link #close()}.</p>
+     *
+     * @return true if the output is shutdown or the endpoint is closed.
+     */
+    boolean isOutputShutdown();
+
+    /**
+     * <p>Tests if the input is shutdown.</p>
+     * <p>The input is shutdown if an EOF has been read while doing
+     * a {@link #fill(ByteBuffer)}.
+     * Once the input is shutdown, all calls to
+     * {@link #fill(ByteBuffer)} will  return -1, until such time as the
+     * end point is close, when they will return EOFException.</p>
+     *
+     * @return true if the input is shutdown or the endpoint is closed.
+     */
+    boolean isInputShutdown();
+
+    /**
+     * <p>Closes any backing stream associated with the endpoint.</p>
+     */
+    @Override
+    default void close()
+    {
+        close(null);
+    }
+
+    /**
+     * <p>Closes any backing stream associated with the endpoint, passing a
+     * possibly {@code null} failure cause.</p>
+     *
+     * @param cause the reason for the close or null
+     */
+    void close(Throwable cause);
+
+    /**
+     * <p>Fills the passed buffer with data from this endpoint.</p>
+     * <p>The bytes are appended to any data already in the buffer
+     * by writing from the buffers limit up to its capacity.
+     * The limit is updated to include the filled bytes.</p>
+     *
+     * @param buffer The buffer to fill. The position and limit are modified during the fill. After the
+     * operation, the position is unchanged and the limit is increased to reflect the new data filled.
+     * @return an {@code int} value indicating the number of bytes
+     * filled or -1 if EOF is read or the input is shutdown.
+     * @throws IOException if the endpoint is closed.
+     */
+    default int fill(ByteBuffer buffer) throws IOException
+    {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * <p>Flushes data from the passed header/buffer to this endpoint.</p>
+     * <p>As many bytes as can be consumed are taken from the header/buffer
+     * position up until the buffer limit.
+     * The header/buffers position is updated to indicate how many bytes
+     * have been consumed.</p>
+     *
+     * @param buffer the buffers to flush
+     * @return True IFF all the buffers have been consumed and the endpoint has flushed the data to its
+     * destination (ie is not buffering any data).
+     * @throws IOException If the endpoint is closed or output is shutdown.
+     */
+    default boolean flush(ByteBuffer... buffer) throws IOException
+    {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * <p>Returns the idle timeout in ms.</p>
+     * <p>The idle timeout is the time the endpoint can be idle before
+     * its close is initiated.</p>
+     * <p>A timeout less than or equal to {@code 0} implies an infinite timeout.</p>
+     *
+     * @return the idle timeout in ms
+     */
+    long getIdleTimeout();
+
+    /**
+     * <p>Sets the idle timeout.</p>
+     *
+     * @param idleTimeout the idle timeout in MS. Timeout &lt;= 0 implies an infinite timeout
+     */
+    void setIdleTimeout(long idleTimeout);
+
+    /**
+     * <p>Requests callback methods to be invoked when a call to {@link #fill(ByteBuffer)} would return data or EOF.</p>
+     *
+     * @param callback the callback to call when an error occurs or we are readable.  The callback may implement the {@link Invocable} interface to
+     * self declare its blocking status. Non-blocking callbacks may be called more efficiently without dispatch delays.
+     * @throws ReadPendingException if another read operation is concurrent.
+     */
+    void fillInterested(Callback callback) throws ReadPendingException;
+
+    /**
+     * <p>Requests callback methods to be invoked when a call to {@link #fill(ByteBuffer)} would return data or EOF.</p>
+     *
+     * @param callback the callback to call when an error occurs or we are readable.  The callback may implement the {@link Invocable} interface to
+     * self declare its blocking status. Non-blocking callbacks may be called more efficiently without dispatch delays.
+     * @return true if set
+     */
+    boolean tryFillInterested(Callback callback);
+
+    /**
+     * @return whether {@link #fillInterested(Callback)} has been called, but {@link #fill(ByteBuffer)} has not yet
+     * been called
+     */
+    boolean isFillInterested();
+
+    /**
+     * <p>Writes the given buffers via {@link #flush(ByteBuffer...)} and invokes callback methods when either
+     * all the data has been flushed or an error occurs.</p>
+     *
+     * @param callback the callback to call when an error occurs or the write completed.   The callback may implement the {@link Invocable} interface to
+     * self declare its blocking status. Non-blocking callbacks may be called more efficiently without dispatch delays.
+     * @param buffers one or more {@link ByteBuffer}s that will be flushed.
+     * @throws WritePendingException if another write operation is concurrent.
+     */
+    default void write(Callback callback, ByteBuffer... buffers) throws WritePendingException
+    {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * <p>Writes to the given address the data contained in the given buffers, and invokes
+     * the given callback when either all the data has been sent, or a failure occurs.</p>
+     *
+     * @param callback the callback to notify of the success or failure of the write operation
+     * @param address the peer address to send data to
+     * @param buffers the buffers containing the data to send
+     * @throws WritePendingException if a previous write was initiated but was not yet completed
+     */
+    default void write(Callback callback, SocketAddress address, ByteBuffer... buffers) throws WritePendingException
+    {
+        write(callback, buffers);
+    }
+
+    /**
+     * @return the {@link Connection} associated with this EndPoint
+     * @see #setConnection(Connection)
+     */
+    Connection getConnection();
+
+    /**
+     * @param connection the {@link Connection} associated with this EndPoint
+     * @see #getConnection()
+     */
+    void setConnection(Connection connection);
+
+    /**
+     * <p>Callback method invoked when this EndPoint is opened.</p>
+     *
+     * @see #onClose(Throwable)
+     */
+    void onOpen();
+
+    /**
+     * <p>Callback method invoked when this {@link EndPoint} is closed.</p>
+     *
+     * @param cause The reason for the close, or null if a normal close.
+     * @see #onOpen()
+     */
+    void onClose(Throwable cause);
+
+}
