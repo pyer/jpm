@@ -1,8 +1,10 @@
 # jpm
-Java Properties Manager
 
-JPM is a server who allows several users to manage Java applications properties.
-JPM generates a properties file based on a application name, a version and a platform.
+### Java Properties Manager
+
+jpm is a server who allows several users to manage Java applications properties.
+
+jpm generates a properties file based on a application name, a version and a platform.
 
 ## Build
 ```
