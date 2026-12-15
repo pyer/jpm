@@ -1,6 +1,4 @@
-# jpm
-
-### Java Properties Manager
+# Java Properties Manager
 
 jpm is a server who allows several users to manage Java applications properties.
 
