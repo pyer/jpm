@@ -1,0 +1,7 @@
+#!/bin/bash
+psql -U postgres -c "CREATE USER jpm PASSWORD 'jpm'"
+psql -U postgres -c "DROP DATABASE jpm"
+psql -U postgres -c "CREATE DATABASE jpm OWNER jpm ENCODING UTF8"
+psql -h localhost -U jpm -d jpm -c "CREATE TABLE IF NOT EXISTS version (id text unique)"
+psql -h localhost -U jpm -d jpm -c "CREATE TABLE IF NOT EXISTS environment (id text unique)"
+psql -h localhost -U jpm -d jpm -c "CREATE TABLE IF NOT EXISTS property (name text, value text, environment text, version text)"
