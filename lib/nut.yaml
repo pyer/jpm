@@ -6,5 +6,6 @@ modules:
   - http
   - io
   - logger
+  - resource
   - server
   - util

@@ -11,7 +11,7 @@
 // ========================================================================
 //
 
-package ab.jpm.util.resource;
+package ab.jpm.resource;
 
 import java.text.Collator;
 import java.util.Collections;

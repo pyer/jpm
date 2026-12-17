@@ -20,7 +20,7 @@ import java.net.SocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.channels.ReadPendingException;
 import java.nio.channels.WritePendingException;
-import java.security.cert.X509Certificate;
+//import java.security.cert.X509Certificate;
 
 import ab.jpm.util.Callback;
 import ab.jpm.util.thread.Invocable;

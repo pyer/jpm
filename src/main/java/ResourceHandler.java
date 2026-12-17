@@ -44,6 +44,9 @@ import ab.jpm.io.ByteBufferPool;
 import ab.jpm.io.Content;
 import ab.jpm.io.IOResources;
 
+import ab.jpm.resource.Resource;
+import ab.jpm.resource.ResourceFactory;
+
 import ab.jpm.server.Context;
 import ab.jpm.server.Handler;
 import ab.jpm.server.Request;
@@ -51,8 +54,6 @@ import ab.jpm.server.Response;
 import ab.jpm.server.Server;
 
 import ab.jpm.util.Callback;
-import ab.jpm.util.resource.Resource;
-import ab.jpm.util.resource.ResourceFactory;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

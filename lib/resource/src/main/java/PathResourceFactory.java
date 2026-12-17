@@ -11,21 +11,16 @@
 // ========================================================================
 //
 
-package ab.jpm.util.resource;
+package ab.jpm.resource;
 
 import java.net.URI;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.Paths;
 
-public class MountedPathResourceFactory implements ResourceFactory
+public class PathResourceFactory implements ResourceFactory
 {
     @Override
     public Resource newResource(URI uri)
     {
-        Path path = Paths.get(uri.normalize());
-        if (!Files.exists(path))
-            return null;
-        return new MountedPathResource(path, uri);
+        return new PathResource(Paths.get(uri.normalize()), uri, false);
     }
 }

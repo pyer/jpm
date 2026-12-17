@@ -11,7 +11,7 @@
 // ========================================================================
 //
 
-package ab.jpm.util.resource;
+package ab.jpm.resource;
 
 import java.io.File;
 import java.io.IOException;

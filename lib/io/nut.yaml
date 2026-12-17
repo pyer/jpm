@@ -4,6 +4,7 @@ version: 1.0
 pattern: maven
 
 dependencies:
+  - /ab/jpm/resource-1.0.jar
   - /ab/jpm/util-1.0.jar
   - /org/slf4j/slf4j-api/2.0.13/slf4j-api-2.0.13.jar
 

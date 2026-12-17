@@ -21,7 +21,7 @@ import java.util.Base64;
 import java.util.Objects;
 
 import ab.jpm.util.StringUtil;
-import ab.jpm.util.resource.Resource;
+import ab.jpm.resource.Resource;
 
 /**
  * Utility classes for Entity Tag behaviors as outlined in <a href="https://www.rfc-editor.org/rfc/rfc9110#name-etag">RFC9110 : Section 8.8.3 - Entity Tag</a>

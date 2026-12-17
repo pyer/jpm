@@ -19,7 +19,7 @@ import java.util.concurrent.Executor;
 
 import ab.jpm.util.Attributes;
 import ab.jpm.util.Decorator;
-import ab.jpm.util.resource.Resource;
+import ab.jpm.resource.Resource;
 
 /**
  * <p>A context for handling an {@link Request}.

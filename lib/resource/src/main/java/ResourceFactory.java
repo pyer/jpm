@@ -11,7 +11,7 @@
 // ========================================================================
 //
 
-package ab.jpm.util.resource;
+package ab.jpm.resource;
 
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -52,7 +52,7 @@ import org.slf4j.LoggerFactory;
  *     The use of {@link ResourceFactory#of(Container)} results in a {@link ResourceFactory.LifeCycle} that is tied
  *     to a specific Jetty {@link ab.jpm.util.component.Container} such as a {@code Server},
  *     {@code ServletContextHandler}, or {@code WebAppContext}.   This will free the {@code Resource}
- *     instances created by the {@link ab.jpm.util.resource.ResourceFactory} once
+ *     instances created by the {@link ab.jpm.resource.ResourceFactory} once
  *     the {@code container} that manages it is stopped.
  * </p>
  *

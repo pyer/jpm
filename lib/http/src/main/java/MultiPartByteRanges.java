@@ -25,7 +25,7 @@ import ab.jpm.io.ByteBufferPool;
 import ab.jpm.io.Content;
 import ab.jpm.io.IOResources;
 import ab.jpm.io.content.AbstractContentSource;
-import ab.jpm.util.resource.Resource;
+import ab.jpm.resource.Resource;
 import ab.jpm.util.thread.AutoLock;
 
 /**

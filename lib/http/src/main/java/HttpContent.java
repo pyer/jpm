@@ -25,7 +25,7 @@ import ab.jpm.http.HttpField;
 import ab.jpm.http.HttpHeader;
 import ab.jpm.http.MimeTypes;
 import ab.jpm.http.MimeTypes.Type;
-import ab.jpm.util.resource.Resource;
+import ab.jpm.resource.Resource;
 
 /**
  * HttpContent created from a {@link Resource}.

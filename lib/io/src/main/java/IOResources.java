@@ -26,8 +26,8 @@ import ab.jpm.util.BufferUtil;
 import ab.jpm.util.Callback;
 import ab.jpm.util.IO;
 import ab.jpm.util.IteratingNestedCallback;
-import ab.jpm.util.resource.MemoryResource;
-import ab.jpm.util.resource.Resource;
+import ab.jpm.resource.MemoryResource;
+import ab.jpm.resource.Resource;
 
 /**
  * Common IO operations for {@link Resource} content.

@@ -13,11 +13,16 @@
 
 package ab.jpm.util.thread;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.security.Permission;
+//import javax.security.auth.Subject;
 import java.security.PrivilegedAction;
 import java.security.ProtectionDomain;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CompletionException;
 import java.util.function.Supplier;
-
-import ab.jpm.util.security.SecurityUtils;
 
 /**
  * <p>Convenience {@link Thread} factory that ensure threads are
@@ -40,6 +45,23 @@ import ab.jpm.util.security.SecurityUtils;
  */
 class PrivilegedThreadFactory
 {
+    private static final MethodHandle doPrivileged = lookupDoPrivileged();
+
+    private static MethodHandle lookupDoPrivileged()
+    {
+        try
+        {
+            // Use reflection to work with Java versions that have and don't have AccessController.
+            Class<?> klass = ClassLoader.getPlatformClassLoader().loadClass("java.security.AccessController");
+            MethodHandles.Lookup lookup = MethodHandles.lookup();
+            return lookup.findStatic(klass, "doPrivileged", MethodType.methodType(Object.class, PrivilegedAction.class));
+        }
+        catch (Throwable x)
+        {
+            return null;
+        }
+    }
+
     /**
      * <p>Creates a new {@link Thread} from the given {@link Supplier},
      * without retaining the calling context.</p>
@@ -47,12 +69,36 @@ class PrivilegedThreadFactory
      * @param creator the action that creates the {@link Thread}
      * @return a new {@link Thread} without retaining the calling context
      */
-    static <T extends Thread> T newThread(PrivilegedAction<T> creator)
+    static <T extends Thread> T newThread(PrivilegedAction<T> action)
     {
-        return SecurityUtils.doPrivileged(creator);
+        //return SecurityUtils.doPrivileged(creator);
+        // Keep this method short and inlineable.
+        MethodHandle methodHandle = doPrivileged;
+        if (methodHandle == null)
+            return action.run();
+        return doPrivileged(methodHandle, action);
     }
 
     private PrivilegedThreadFactory()
     {
     }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T doPrivileged(MethodHandle doPrivileged, PrivilegedAction<T> action)
+    {
+        try
+        {
+            return (T)doPrivileged.invoke(action);
+        }
+        catch (RuntimeException | Error x)
+        {
+            throw x;
+        }
+        catch (Throwable x)
+        {
+            throw new RuntimeException(x);
+        }
+    }
+
+
 }

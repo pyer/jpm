@@ -223,7 +223,7 @@ public class JpLoggerConfigurationTest
         // Configured Level
         assertEquals(config.getLevel("ab.jpm.util"), Level.DEBUG);
         assertEquals(config.getLevel("ab.jpm.util.Bogus"), Level.DEBUG);
-        assertEquals(config.getLevel("ab.jpm.util.resource.PathResource"), Level.DEBUG);
+        assertEquals(config.getLevel("ab.jpm.util.component.LifeCycle"), Level.DEBUG);
     }
 
     @Test
@@ -243,10 +243,10 @@ public class JpLoggerConfigurationTest
         assertEquals(config.getLevel(JpLoggerConfigurationTest.class.getName()), DEFAULT_LEVEL);
 
         // Configured Level
-        assertEquals(Level.WARN, config.getLevel("ab.jpm.util.MagicUtil"));
-        assertEquals(Level.WARN, config.getLevel("ab.jpm.util"));
-        assertEquals(Level.WARN, config.getLevel("ab.jpm.util.resource.PathResource"));
+        assertEquals(config.getLevel("ab.jpm.util.MagicUtil"), Level.WARN);
+        assertEquals(config.getLevel("ab.jpm.util"), Level.WARN);
+        assertEquals(config.getLevel("ab.jpm.util.component.LifeCycle"), Level.WARN);
 
-        assertEquals(Level.TRACE, config.getLevel("ab.jpm.util.ConcurrentHashMap"));
+        assertEquals(config.getLevel("ab.jpm.util.ConcurrentHashMap"), Level.TRACE);
     }
 }
