@@ -1,16 +1,3 @@
-//
-// ========================================================================
-// Copyright (c) 1995 Mort Bay Consulting Pty Ltd and others.
-//
-// This program and the accompanying materials are made available under the
-// terms of the Eclipse Public License v. 2.0 which is available at
-// https://www.eclipse.org/legal/epl-2.0, or the Apache License, Version 2.0
-// which is available at https://www.apache.org/licenses/LICENSE-2.0.
-//
-// SPDX-License-Identifier: EPL-2.0 OR Apache-2.0
-// ========================================================================
-//
-
 package ab.jpm.resource;
 
 import java.io.IOException;
@@ -21,11 +8,13 @@ import java.nio.channels.ReadableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.FileTime;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Collection;
+//import java.util.Collection;
 //import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -45,10 +34,89 @@ import org.slf4j.LoggerFactory;
  * </p>
  */
 //public abstract class Resource implements Iterable<Resource>
-public abstract class Resource
+public class Resource
 {
     private static final Logger LOG = LoggerFactory.getLogger(Resource.class);
     private static final LinkOption[] NO_FOLLOW_LINKS = new LinkOption[]{LinkOption.NOFOLLOW_LINKS};
+
+    // The path object represented by this instance
+    private final Path path;
+    // The as-requested URI for this path object
+    private final URI uri;
+
+    /**
+     * Construct a new Resource from a URI object.
+     * <p>
+     * Must be an absolute URI using the <code>file</code> scheme.
+     *
+     * @param uri the URI to build this Resource from.
+     */
+    Resource(URI uri)
+    {
+        this(uri, false);
+    }
+
+    Resource(URI uri, boolean bypassAllowedSchemeCheck)
+    {
+        this(Paths.get(uri), uri, bypassAllowedSchemeCheck);
+    }
+
+    public Resource(String str)
+    {
+        Path path = Paths.get(str).toAbsolutePath().normalize();
+        this(path, path.toUri(), true);
+    }
+
+    public Resource(Path path)
+    {
+        this(path, path.toUri(), true);
+    }
+
+    /**
+     * Create a Resource.
+     *
+     * @param path the Path object
+     * @param uri the as-requested URI for the resource
+     * @param bypassAllowedSchemeCheck true to bypass the allowed schemes check
+     */
+    Resource(Path path, URI uri, boolean bypassAllowedSchemeCheck)
+    {
+        if (!uri.isAbsolute())
+            throw new IllegalArgumentException("not an absolute uri: " + uri);
+            /* TODO
+        if (!bypassAllowedSchemeCheck && !ResourceFactoryInternals.isSupported(uri.getScheme()))
+            throw new IllegalArgumentException("not an allowed scheme: " + uri);
+            */
+
+        if (Files.isDirectory(path))
+        {
+            String uriString = uri.toASCIIString();
+            if (!uriString.endsWith("/"))
+                uri = URIUtil.correctURI(URI.create(uriString + "/"));
+        }
+
+        this.path = path;
+        this.uri = uri;
+    }
+
+    /**
+     * @return true if the represented resource exists.
+     */
+    public boolean exists()
+    {
+        return Files.exists(path);
+    }
+
+    /**
+     * Return the Path corresponding to this resource.
+     *
+     * @return the path or null if there is no Path representation.
+     */
+    public Path getPath()
+    {
+        return path;
+    }
+
 
     public static String dump(Resource resource)
     {
@@ -58,12 +126,6 @@ public abstract class Resource
             .formatted(resource.toString(), resource.exists(), resource.isDirectory(), resource.lastModified());
     }
 
-    /**
-     * Return the Path corresponding to this resource.
-     *
-     * @return the path or null if there is no Path representation.
-     */
-    public abstract Path getPath();
 
     /**
      * Return true if this resource is contained in the Resource r, either because
@@ -138,76 +200,24 @@ public abstract class Resource
     }
 
     /**
-     * <p>Return an Iterator of all Resource's referenced in this Resource.</p>
-     * <p>This is meaningful if you have a {@link CombinedResource},
-     * otherwise it will be a single entry Iterator of this resource.</p>
-     *
-     * @return the iterator of Resources.
-    @Override
-    public Iterator<Resource> iterator()
-    {
-        return List.of(this).iterator();
-    }
-     */
-
-    /**
-     * Equivalent to {@link Files#exists(Path, LinkOption...)} with the following parameters:
-     * {@link #getPath()} and {@link LinkOption#NOFOLLOW_LINKS}.
-     *
-     * @return true if the represented resource exists.
-     */
-    public boolean exists()
-    {
-        return Files.exists(getPath(), NO_FOLLOW_LINKS);
-    }
-
-    /**
-     * Return true if resource represents a directory of potential resources.
-     *
-     * @return true if the represented resource is a container/directory.
-     */
-    public abstract boolean isDirectory();
-
-    /**
-     * True if the resource is readable.
-     *
-     * @return true if the represented resource exists, and can read from.
-     */
-    public abstract boolean isReadable();
-
-    /**
-     * The time the resource was last modified.
-     *
-     * @return the last modified time instant, or {@link Instant#EPOCH} if unable to obtain last modified.
-     */
-    public Instant lastModified()
-    {
-        return Instant.EPOCH;
-    }
-
-    /**
-     * Length of the resource.
-     *
-     * @return the length of the resource in bytes, or -1L if unable to provide a size (such as a directory resource).
-     */
-    public long length()
-    {
-        return -1L;
-    }
-
-    /**
      * URI representing the resource.
      *
      * @return a URI representing the given resource, or null if there is no URI representation of the resource.
      */
-    public abstract URI getURI();
+    public URI getURI()
+    {
+        return this.uri;
+    }
 
     /**
      * The full name of the resource.
      *
      * @return the full name of the resource, or null if there is no name for the resource.
      */
-    public abstract String getName();
+    public String getName()
+    {
+        return path.toAbsolutePath().toString();
+    }
 
     /**
      * <p>The file name of the resource.</p>
@@ -218,7 +228,14 @@ public abstract class Resource
      *         cannot determine a filename.
      * @see Path#getFileName()
      */
-    public abstract String getFileName();
+    public String getFileName()
+    {
+        Path fn = path.getFileName();
+        if (fn == null) // if path has no segments (eg "/")
+            return "";
+        return fn.toString();
+    }
+
 
     /**
      * Creates a new input stream to the resource.
@@ -234,51 +251,6 @@ public abstract class Resource
         return Files.newInputStream(path, StandardOpenOption.READ);
     }
 
-    /**
-     * <p>List of contents of a directory {@link Resource}.</p>
-     *
-     * <p>Ordering is {@link java.nio.file.FileSystem} dependent, so callers may wish to sort the return value to ensure deterministic behavior.</p>
-     *
-     * @return a mutable list of resources contained in the directory resource,
-     * or an empty immutable list if unable to build the list  (e.g. the resource is not a directory or not readable).
-     * @see Resource#isDirectory()
-     * @see Resource#isReadable()
-     */
-    public List<Resource> list()
-    {
-        return List.of(); // empty
-    }
-
-    /**
-     * Resolve an existing Resource.
-     *
-     * @param subUriPath the encoded subUriPath
-     * @return a Resource representing the requested subUriPath, which may not {@link #exists() exist},
-     * or null if the resource cannot exist.
-     * @throws IllegalArgumentException if subUriPath is invalid
-     */
-    public abstract Resource resolve(String subUriPath);
-
-    /**
-     * @return true if this Resource is an alias to another real Resource
-     */
-    public boolean isAlias()
-    {
-        return false;
-    }
-
-    /**
-     * <p>The real URI of the resource.</p>
-     * <p>If this Resource is an alias, ({@link #isAlias()}), this
-     * URI will be different from {@link #getURI()}, and will point to the real name/location
-     * of the Resource.</p>
-     *
-     * @return The real URI location of this resource.
-     */
-    public URI getRealURI()
-    {
-        return getURI();
-    }
 
     /**
      * Copy the Resource to the new destination file or directory.
@@ -377,56 +349,13 @@ public abstract class Resource
             return;
         }
 
-        // At this point this PathResource is a directory,
+        // At this point this Resource is a directory,
         // wanting to copy to a destination directory (that might not exist yet)
         assert isDirectory();
 
         IO.copyDir(src, destination);
     }
 
-    /**
-     * Get a deep collection of contained resources.
-     * @return A collection of all Resources deeply contained within this resource if it is a directory,
-     * otherwise an empty collection is returned.
-    public Collection<Resource> getAllResources()
-    {
-        try
-        {
-            List<Resource> children = list();
-            if (children == null || children.isEmpty())
-                return List.of();
-
-            boolean noDepth = true;
-
-            for (Iterator<Resource> i = children.iterator(); noDepth && i.hasNext(); )
-            {
-                Resource resource = i.next();
-                if (resource.isDirectory())
-                {
-                    // If the directory is a symlink we do not want to go any deeper.
-                    Path resourcePath = resource.getPath();
-                    if (resourcePath == null || !Files.isSymbolicLink(resourcePath))
-                        noDepth = false;
-                }
-            }
-            if (noDepth)
-                return children;
-
-            ArrayList<Resource> deep = new ArrayList<>();
-            for (Resource r: children)
-            {
-                deep.add(r);
-                if (r.isDirectory())
-                    deep.addAll(r.getAllResources());
-            }
-            return deep;
-        }
-        catch (Exception e)
-        {
-            throw new IllegalStateException(e);
-        }
-    }
-     */
 
     public boolean isSameFile(Path path)
     {
@@ -446,12 +375,114 @@ public abstract class Resource
         return false;
     }
 
+    /**
+     * Ensure Path to URI is sane when it returns a directory reference.
+     *
+     * <p>
+     *     This is different than {@link Path#toUri()} in that not
+     *     all FileSystems seem to put the trailing slash on a directory
+     *     reference in the URI.
+     * </p>
+     *
+     * @param path the path to convert to URI
+     * @return the appropriate URI for the path
+     */
+    protected URI toUri(Path path)
+    {
+        URI pathUri = path.toUri();
+        String rawUri = pathUri.toASCIIString();
+
+        if (Files.isDirectory(path) && !rawUri.endsWith("/"))
+        {
+            return URI.create(rawUri + '/');
+        }
+        return pathUri;
+    }
+
+
+
+    /**
+     * Return true if resource represents a directory of potential resources.
+     *
+     * @return true if the represented resource is a container/directory.
+     */
+    public boolean isDirectory()
+    {
+        return Files.isDirectory(getPath());
+    }
+
+    /**
+     * True if the resource is readable.
+     *
+     * @return true if the represented resource exists, and can read from.
+     */
+    public boolean isReadable()
+    {
+        return Files.isReadable(getPath());
+    }
+
+    /**
+     * The time the resource was last modified.
+     *
+     * @return the last modified time instant, or {@link Instant#EPOCH} if unable to obtain last modified.
+     */
+    public Instant lastModified()
+    {
+        Path path = getPath();
+        if (path == null)
+            return Instant.EPOCH;
+
+        if (!Files.exists(path))
+            return Instant.EPOCH;
+
+        try
+        {
+            FileTime ft = Files.getLastModifiedTime(path, LinkOption.NOFOLLOW_LINKS);
+            return ft.toInstant();
+        }
+        catch (IOException e)
+        {
+            LOG.trace("IGNORED", e);
+            return Instant.EPOCH;
+        }
+    }
+
+    /**
+     * Length of the resource.
+     *
+     * @return the length of the resource in bytes, or -1L if unable to provide a size (such as a directory resource).
+     */
+    public long length()
+    {
+        try
+        {
+            return Files.size(getPath());
+        }
+        catch (IOException e)
+        {
+            return -1L;
+        }
+    }
+
+    public boolean equals(Object obj)
+    {
+        if (this == obj)
+            return true;
+        if (obj == null)
+            return false;
+        if (getClass() != obj.getClass())
+            return false;
+        Resource other = (Resource)obj;
+        return Objects.equals(path, other.path) && Objects.equals(uri, other.uri);
+    }
+
+    public int hashCode()
+    {
+        return Objects.hash(path, uri);
+    }
+
     public String toString()
     {
-        String str = getName();
-        URI uri = getURI();
-        if (uri != null)
-            str = getURI().toASCIIString();
-        return "(" + this.getClass().getSimpleName() + ") " + str;
+        return this.uri.toASCIIString();
     }
 }

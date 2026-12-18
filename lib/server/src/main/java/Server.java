@@ -46,7 +46,7 @@ import ab.jpm.util.annotation.ManagedObject;
 import ab.jpm.util.annotation.Name;
 import ab.jpm.util.component.AttributeContainerMap;
 import ab.jpm.util.component.LifeCycle;
-import ab.jpm.resource.FileSystemPool;
+//import ab.jpm.resource.FileSystemPool;
 import ab.jpm.resource.Resource;
 import ab.jpm.util.thread.AutoLock;
 import ab.jpm.util.thread.QueuedThreadPool;
@@ -94,7 +94,7 @@ public class Server extends Handler.Abstract implements Attributes
         installBean(_scheduler);
         _bufferPool = new ArrayByteBufferPool();
         installBean(_bufferPool);
-        installBean(FileSystemPool.INSTANCE, false);
+//        installBean(FileSystemPool.INSTANCE, false);
 
         ServerConnector connector = new ServerConnector(this);
         connector.setPort(port);

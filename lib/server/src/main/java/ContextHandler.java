@@ -53,7 +53,6 @@ import ab.jpm.util.annotation.ManagedAttribute;
 import ab.jpm.util.annotation.ManagedObject;
 import ab.jpm.util.component.LifeCycle;
 import ab.jpm.resource.Resource;
-import ab.jpm.resource.ResourceFactory;
 import ab.jpm.util.thread.Invocable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -792,30 +791,24 @@ public class ContextHandler extends Handler.Abstract implements Attributes
     /**
      * <p>Set the base resource to serve content from.</p>
      *
-     * <p>Note: the {@link Resource} is created from {@link ResourceFactory#of(ab.jpm.util.component.Container)}
-     * which is tied to the lifecycle of this context.</p>
-     *
      * @param path The path to create a base resource from.
      * @see #setBaseResource(Resource)
      */
     public void setBaseResourceAsPath(Path path)
     {
-        setBaseResource(path == null ? null : ResourceFactory.of(this).newResource(path));
+        setBaseResource(path == null ? null : new Resource(path));
     }
 
     /**
      * <p>Set the base resource to serve content from.</p>
      *
-     * <p>Note: the {@link Resource} is created from {@link ResourceFactory#of(ab.jpm.util.component.Container)}
-     * which is tied to the lifecycle of this context.</p>
-     *
      * @param base The path to create a base resource from.
      * @see #setBaseResource(Resource)
-     */
     public void setBaseResourceAsString(String base)
     {
-        setBaseResource((base == null ? null : ResourceFactory.of(this).newResource(base)));
+        setBaseResource((base == null ? null : new Resource(base)));
     }
+     */
 
     /**
      * @return Returns the errorHandler.

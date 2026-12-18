@@ -45,7 +45,6 @@ import ab.jpm.io.Content;
 import ab.jpm.io.IOResources;
 
 import ab.jpm.resource.Resource;
-import ab.jpm.resource.ResourceFactory;
 
 import ab.jpm.server.Context;
 import ab.jpm.server.Handler;
@@ -82,7 +81,6 @@ public class ResourceHandler extends ab.jpm.server.Handler.Abstract
     private HttpField _cacheControl;
     private List<String> _gzipEquivalentFileExtensions;
 
-    private ResourceFactory _resourceFactory;
     private Resource _baseResource;
     private ByteBufferPool _byteBufferPool = new ArrayByteBufferPool();
     private MimeTypes _mimeTypes = new MimeTypes.Mutable();
@@ -92,8 +90,7 @@ public class ResourceHandler extends ab.jpm.server.Handler.Abstract
         _rootDir = rootDir;
         Path rootPath = Paths.get(rootDir).toAbsolutePath().normalize();
         if (Files.isDirectory(rootPath)) {
-            _resourceFactory = ResourceFactory.of(server);
-            _baseResource = _resourceFactory.newResource(rootPath);
+            _baseResource = new Resource(rootPath);
             _mimeTypes = getMimeTypes();
             LOG.info("Root directory is " + rootDir);
         } else {
@@ -131,7 +128,7 @@ public class ResourceHandler extends ab.jpm.server.Handler.Abstract
         LOG.info("---");
         LOG.info(pathInContext);
         LOG.info(path);
-        _baseResource = _resourceFactory.newResource(path);
+        _baseResource = new Resource(path);
         HttpContent content = new HttpContent(_baseResource, _mimeTypes.getMimeByExtension(pathInContext));
         LOG.info(content.toString());
         LOG.info("---");
@@ -489,7 +486,8 @@ public class ResourceHandler extends ab.jpm.server.Handler.Abstract
     {
         try
         {
-            Resource resource = _baseResource.resolve(pathInContext);
+            //Resource resource = _baseResource.resolve(pathInContext);
+            Resource resource = new Resource(pathInContext);
             if (resource == null || !resource.exists())
                 return null;
             return new HttpContent(resource, _mimeTypes.getMimeByExtension(pathInContext));
