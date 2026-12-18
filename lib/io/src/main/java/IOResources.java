@@ -19,6 +19,7 @@ import java.nio.ByteBuffer;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 
 import ab.jpm.io.content.ByteBufferContentSource;
 import ab.jpm.io.content.InputStreamContentSource;
@@ -38,7 +39,7 @@ public class IOResources
      * <p>The resource must not be a directory, must exists and there must be
      * a way to access its contents.</p>
      * <p>Multiple optimized methods are used to access the resource's contents but if they all fail,
-     * {@link Resource#newInputStream()} is used as a fallback.</p>
+     * newInputStream() is used as a fallback.</p>
      *
      * @param resource the resource to be read.
      * @param bufferPool the {@link ByteBufferPool} to get buffers from. null means allocate new buffers as needed.
@@ -86,7 +87,7 @@ public class IOResources
         }
 
         // Fallback to InputStream.
-        try (InputStream inputStream = resource.newInputStream())
+        try (InputStream inputStream = Files.newInputStream(path, StandardOpenOption.READ))
         {
             if (inputStream == null)
                 throw new IllegalArgumentException("Resource does not support InputStream: " + resource);
@@ -113,7 +114,7 @@ public class IOResources
      * <p>The resource must not be a directory, must exists and there must be
      * a way to access its contents.</p>
      * <p>Multiple optimized methods are used to access the resource's contents but if they all fail,
-     * {@link Resource#newInputStream()} is used as a fallback.</p>
+     * newInputStream() is used as a fallback.</p>
      *
      * @param resource the resource from which to get a {@link Content.Source}.
      * @param bufferPool the {@link ByteBufferPool} to get buffers from. null means allocate new buffers as needed.
@@ -137,7 +138,8 @@ public class IOResources
         // Fallback to wrapping InputStream.
         try
         {
-            return new InputStreamContentSource(resource.newInputStream());
+            InputStream inputStream = Files.newInputStream(path, StandardOpenOption.READ);
+            return new InputStreamContentSource(inputStream);
         }
         catch (IOException e)
         {
@@ -150,7 +152,7 @@ public class IOResources
      * <p>The resource must not be a directory, must exists and there must be
      * a way to access its contents.</p>
      * <p>Multiple optimized methods are used to access the resource's contents but if they all fail,
-     * {@link Resource#newInputStream()} is used as a fallback.</p>
+     * newInputStream() is used as a fallback.</p>
      *
      * @param resource the resource from which to get a {@link Content.Source}.
      * @param bufferPool the {@link ByteBufferPool} to get buffers from. null means allocate new buffers as needed.
@@ -176,7 +178,7 @@ public class IOResources
         // Fallback to InputStream.
         try
         {
-            InputStream inputStream = resource.newInputStream();
+            InputStream inputStream = Files.newInputStream(path, StandardOpenOption.READ);
             if (inputStream == null)
                 throw new IllegalArgumentException("Resource does not support InputStream: " + resource);
             return Content.Source.from(new ByteBufferPool.Sized(bufferPool, direct, bufferSize), inputStream, first, length);
@@ -189,11 +191,11 @@ public class IOResources
 
     /**
      * <p>Gets an {@link InputStream} with the contents of a resource.</p>
-     * <p>The resource must not be a directory, must exist and must return non-null to {@link Resource#newInputStream()}.</p>
+     * <p>The resource must not be a directory, must exist and must return non-null.</p>
      *
      * @param resource the resource from which to get an {@link InputStream}.
      * @return the {@link InputStream}.
-     * @throws IllegalArgumentException if the resource is a directory or does not exist or {@link Resource#newInputStream()} returns null.
+     * @throws IllegalArgumentException if the resource is a directory or does not exist or returns null.
      */
     public static InputStream asInputStream(Resource resource) throws IllegalArgumentException
     {
@@ -201,7 +203,8 @@ public class IOResources
             throw new IllegalArgumentException("Resource must exist and cannot be a directory: " + resource);
         try
         {
-            InputStream inputStream = resource.newInputStream();
+            Path path = resource.getPath();
+            InputStream inputStream = Files.newInputStream(path, StandardOpenOption.READ);
             if (inputStream == null)
                 throw new IllegalArgumentException("Resource does not support InputStream: " + resource);
             return inputStream;

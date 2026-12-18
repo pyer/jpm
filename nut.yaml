@@ -1,5 +1,5 @@
 group:   ab
-name:    java-properties
+name:    jpm
 version: 1.0
 packaging: dir
 

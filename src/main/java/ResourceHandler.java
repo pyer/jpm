@@ -124,14 +124,10 @@ public class ResourceHandler extends ab.jpm.server.Handler.Abstract
           pathInContext = "/index.html";
         }
 
-        String path = _rootDir + pathInContext;
-        LOG.info("---");
-        LOG.info(pathInContext);
-        LOG.info(path);
+        String pathname = _rootDir + pathInContext;
+        Path path = Paths.get(pathname).toAbsolutePath().normalize();
         _baseResource = new Resource(path);
         HttpContent content = new HttpContent(_baseResource, _mimeTypes.getMimeByExtension(pathInContext));
-        LOG.info(content.toString());
-        LOG.info("---");
 
         // Is this a Range request?
         List<String> reqRanges = request.getHeaders().getValuesList(HttpHeader.RANGE.asString());
@@ -481,32 +477,6 @@ public class ResourceHandler extends ab.jpm.server.Handler.Abstract
         // no matches
         return null;
     }
-
-    private HttpContent getContent(String pathInContext) throws IOException
-    {
-        try
-        {
-            //Resource resource = _baseResource.resolve(pathInContext);
-            Resource resource = new Resource(pathInContext);
-            if (resource == null || !resource.exists())
-                return null;
-            return new HttpContent(resource, _mimeTypes.getMimeByExtension(pathInContext));
-        }
-        catch (Throwable t)
-        {
-            // There are many potential Exceptions that can reveal a fully qualified path.
-            // See Issue #2560 - Always wrap a Throwable here in an InvalidPathException
-            // that is limited to only the provided pathInContext.
-            // The cause (which might reveal a fully qualified path) is still available,
-            // on the Exception and the logging, but is not reported in normal error page situations.
-            // This specific exception also allows WebApps to specifically hook into a known / reliable
-            // Exception type for ErrorPageErrorHandling logic.
-            InvalidPathException saferException = new InvalidPathException(pathInContext, "Invalid PathInContext");
-            saferException.initCause(t);
-            throw saferException;
-        }
-    }
-
 
     private void sendData(Request request, Response response, Callback callback, HttpContent content, List<String> reqRanges) throws IOException
     {

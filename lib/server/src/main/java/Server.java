@@ -298,7 +298,6 @@ public class Server extends Handler.Abstract implements Attributes
 
     /**
      * @return The URI of the first {@link Connector} or null
-     */
     public URI getURI()
     {
         Connector connector = null;
@@ -332,6 +331,7 @@ public class Server extends Handler.Abstract implements Attributes
             return null;
         }
     }
+     */
 
     public Server getServer()
     {
