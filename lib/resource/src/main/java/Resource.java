@@ -26,7 +26,7 @@ import java.nio.file.attribute.FileAttribute;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Iterator;
+//import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 
@@ -44,7 +44,8 @@ import org.slf4j.LoggerFactory;
  * Supports real filesystems, and also <a href="https://docs.oracle.com/en/java/javase/17/docs/api/jdk.zipfs/module-summary.html">ZipFS</a>.
  * </p>
  */
-public abstract class Resource implements Iterable<Resource>
+//public abstract class Resource implements Iterable<Resource>
+public abstract class Resource
 {
     private static final Logger LOG = LoggerFactory.getLogger(Resource.class);
     private static final LinkOption[] NO_FOLLOW_LINKS = new LinkOption[]{LinkOption.NOFOLLOW_LINKS};
@@ -142,12 +143,12 @@ public abstract class Resource implements Iterable<Resource>
      * otherwise it will be a single entry Iterator of this resource.</p>
      *
      * @return the iterator of Resources.
-     */
     @Override
     public Iterator<Resource> iterator()
     {
         return List.of(this).iterator();
     }
+     */
 
     /**
      * Equivalent to {@link Files#exists(Path, LinkOption...)} with the following parameters:
@@ -387,7 +388,6 @@ public abstract class Resource implements Iterable<Resource>
      * Get a deep collection of contained resources.
      * @return A collection of all Resources deeply contained within this resource if it is a directory,
      * otherwise an empty collection is returned.
-     */
     public Collection<Resource> getAllResources()
     {
         try
@@ -426,6 +426,7 @@ public abstract class Resource implements Iterable<Resource>
             throw new IllegalStateException(e);
         }
     }
+     */
 
     public boolean isSameFile(Path path)
     {

@@ -101,54 +101,10 @@ import org.slf4j.LoggerFactory;
  *     it, and will register it with a call to
  *     {@link ResourceFactory#registerResourceFactory(String, ResourceFactory)}.
  * </p>
- *
- * <h2>Supporting more Schemes</h2>
- * <p>
- *     You can register a new URI scheme to a {@link ResourceFactory} implementation
- *     using the {@link ResourceFactory#registerResourceFactory(String, ResourceFactory)}
- *     method, which will cause all new uses of ResourceFactory to use this newly
- *     registered scheme.
- * </p>
- * <pre>
- *     URLResourceFactory urlResourceFactory = new URLResourceFactory();
- *     urlResourceFactory.setConnectTimeout(1000);
- *     ResourceFactory.registerResourceFactory("https", urlResourceFactory);
- *
- *     URI web = URI.create("https://jetty.org/");
- *     Resource resource = ResourceFactory.root().newResource(web);
- * </pre>
  */
 public interface ResourceFactory
 {
     Logger LOG = LoggerFactory.getLogger(ResourceFactory.class);
-
-    /**
-     * <p>Make a directory Resource containing a collection of other directory {@link Resource}s</p>
-     * @param resources multiple directory {@link Resource}s to combine as a single resource. Order is significant.
-     * @return A {@link CombinedResource} for multiple resources;
-     *         or a single {@link Resource} if only 1 is passed;
-     *         or null if none are passed.
-     *         The returned {@link Resource} will always return {@code true} from {@link Resource#isDirectory()}
-     * @throws IllegalArgumentException if a non-directory resource is passed.
-     */
-    static Resource combine(List<Resource> resources)
-    {
-        return CombinedResource.combine(resources);
-    }
-
-    /**
-     * <p>Make a directory Resource containing a collection of directory {@link Resource}s</p>
-     * @param resources multiple directory {@link Resource}s to combine as a single resource. Order is significant.
-     * @return A {@link CombinedResource} for multiple resources;
-     *         or a single {@link Resource} if only 1 is passed;
-     *         or null if none are passed.
-     *         The returned {@link Resource} will always return {@code true} from {@link Resource#isDirectory()}
-     * @throws IllegalArgumentException if a non-directory resource is passed.
-     */
-    static Resource combine(Resource... resources)
-    {
-        return CombinedResource.combine(List.of(resources));
-    }
 
     /**
      * Construct a resource from a uri.
@@ -284,31 +240,6 @@ public interface ResourceFactory
     }
 
     /**
-     * <p>
-     * Load a URL into a memory resource.
-     * </p>
-     *
-     * <p>
-     *     A Memory Resource is created from a the contents of
-     *     {@link URL#openStream()} and kept in memory from
-     *     that point forward.  Never accessing the URL
-     *     again to refresh it's contents.
-     * </p>
-     *
-     * @param url the URL to load into memory
-     * @return Resource, or null if url points to a location that does not exist
-     * @throws IllegalArgumentException if URL is null
-     * @see #newClassLoaderResource(String, boolean)
-     */
-    default Resource newMemoryResource(URL url)
-    {
-        if (url == null)
-            throw new IllegalArgumentException("URL is null");
-
-        return new MemoryResource(url);
-    }
-
-    /**
      * Construct a resource from a string.
      *
      * @param resource A URL or filename.
@@ -384,7 +315,6 @@ public interface ResourceFactory
      * @return the Resource for the provided URIs, or null if all
      *  of the provided URIs do not exist
      * @throws IllegalArgumentException if list of URIs is empty or null
-     */
     default Resource newResource(List<URI> uris)
     {
         if ((uris == null) || (uris.isEmpty()))
@@ -392,6 +322,7 @@ public interface ResourceFactory
 
         return combine(uris.stream().map(this::newResource).toList());
     }
+     */
 
     /**
      * Construct a {@link Resource} from a provided URL.
@@ -441,7 +372,6 @@ public interface ResourceFactory
      * </p>
      *
      * @param str the input string of references
-     */
     default List<Resource> split(String str)
     {
         List<Resource> list = new ArrayList<>();
@@ -486,6 +416,7 @@ public interface ResourceFactory
 
         return list;
     }
+     */
 
     /**
      * Test to see if provided string is supported.

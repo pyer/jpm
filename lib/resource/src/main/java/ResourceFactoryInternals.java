@@ -18,6 +18,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.ProviderNotFoundException;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -29,6 +30,18 @@ import ab.jpm.util.URIUtil;
 import ab.jpm.util.component.AbstractLifeCycle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+
+
+
+class PathResourceFactory implements ResourceFactory
+{
+    @Override
+    public Resource newResource(URI uri)
+    {
+        return new PathResource(Paths.get(uri.normalize()), uri, false);
+    }
+}
 
 class ResourceFactoryInternals
 {
@@ -43,6 +56,12 @@ class ResourceFactoryInternals
         .mutable()
         .build();
 
+/*
+    public Resource newResource(URI uri)
+    {
+        return new PathResource(Paths.get(uri.normalize()), uri, false);
+    }
+*/
     static
     {
         CURRENT_WORKING_DIR = Path.of(System.getProperty("user.dir"));

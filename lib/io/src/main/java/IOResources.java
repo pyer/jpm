@@ -26,7 +26,6 @@ import ab.jpm.util.BufferUtil;
 import ab.jpm.util.Callback;
 import ab.jpm.util.IO;
 import ab.jpm.util.IteratingNestedCallback;
-import ab.jpm.resource.MemoryResource;
 import ab.jpm.resource.Resource;
 
 /**
@@ -51,10 +50,6 @@ public class IOResources
     {
         if (resource.isDirectory() || !resource.exists())
             throw new IllegalArgumentException("Resource must exist and cannot be a directory: " + resource);
-
-        // Optimize for MemoryResource.
-        if (resource instanceof MemoryResource memoryResource)
-            return RetainableByteBuffer.wrap(ByteBuffer.wrap(memoryResource.getBytes()));
 
         long longLength = resource.length();
         if (longLength > Integer.MAX_VALUE)
@@ -138,11 +133,6 @@ public class IOResources
         {
             return Content.Source.from(new ByteBufferPool.Sized(bufferPool, direct, bufferSize), path, 0, -1);
         }
-        if (resource instanceof MemoryResource memoryResource)
-        {
-            byte[] bytes = memoryResource.getBytes();
-            return new ByteBufferContentSource(ByteBuffer.wrap(bytes));
-        }
 
         // Fallback to wrapping InputStream.
         try
@@ -182,10 +172,6 @@ public class IOResources
         {
             return Content.Source.from(new ByteBufferPool.Sized(bufferPool, direct, bufferSize), path, first, length);
         }
-
-        // Try an optimization for MemoryResource.
-        if (resource instanceof MemoryResource memoryResource)
-            return Content.Source.from(ByteBuffer.wrap(memoryResource.getBytes()));
 
         // Fallback to InputStream.
         try
@@ -261,14 +247,6 @@ public class IOResources
             return;
         }
 
-        // Directly write the byte array if the resource is a MemoryResource.
-        if (resource instanceof MemoryResource memoryResource)
-        {
-            byte[] bytes = memoryResource.getBytes();
-            sink.write(true, ByteBuffer.wrap(bytes), callback);
-            return;
-        }
-
         // Fallback to Content.Source.
         Content.Source source = asContentSource(resource, bufferPool, bufferSize, direct);
         Content.copy(source, sink, callback);
@@ -308,19 +286,6 @@ public class IOResources
             {
                 callback.failed(x);
             }
-            return;
-        }
-
-        // Directly write the byte array if the resource is a MemoryResource.
-        if (resource instanceof MemoryResource memoryResource)
-        {
-            byte[] bytes = memoryResource.getBytes();
-            ByteBuffer byteBuffer = ByteBuffer.wrap(bytes);
-            if (first >= 0)
-                byteBuffer.position((int)first);
-            if (length >= 0)
-                byteBuffer.limit((int)(byteBuffer.position() + length));
-            sink.write(true, byteBuffer, callback);
             return;
         }
 
