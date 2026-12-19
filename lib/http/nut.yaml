@@ -8,5 +8,5 @@ dependencies:
   - /ab/jpm/logger-1.0.jar
   - /ab/jpm/resource-1.0.jar
   - /ab/jpm/util-1.0.jar
-  - /org/slf4j/slf4j-api/2.0.13/slf4j-api-2.0.13.jar
+  - /org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar
 

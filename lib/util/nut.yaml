@@ -4,7 +4,7 @@ version: 1.0
 pattern: maven
 
 dependencies:
-  - /org/slf4j/slf4j-api/2.0.13/slf4j-api-2.0.13.jar
+  - /org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar
 
 testDependencies:
   - /nut/tester-4.0.jar

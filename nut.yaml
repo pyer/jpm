@@ -23,8 +23,9 @@ dependencies:
   - /ab/jpm/resource-1.0.jar
   - /ab/jpm/util-1.0.jar
   - /org/postgresql/postgresql/42.7.15/postgresql-42.7.15.jar
-  - /org/slf4j/slf4j-api/2.0.13/slf4j-api-2.0.13.jar
+  - /org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar
 
 testDependencies:
   - /nut/tester-4.0.jar
+  - /org/slf4j/slf4j-nop/2.0.20/slf4j-nop-2.0.20.jar
 
