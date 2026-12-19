@@ -11,8 +11,8 @@ import java.nio.file.attribute.FileTime;
 import java.time.Instant;
 import java.util.Objects;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+//import org.slf4j.Logger;
+//import org.slf4j.LoggerFactory;
 
 /**
  * <p>
@@ -25,7 +25,7 @@ import org.slf4j.LoggerFactory;
 //public abstract class Resource implements Iterable<Resource>
 public class Resource
 {
-    private static final Logger LOG = LoggerFactory.getLogger(Resource.class);
+//    private static final Logger LOG = LoggerFactory.getLogger(Resource.class);
     private static final LinkOption[] NO_FOLLOW_LINKS = new LinkOption[]{LinkOption.NOFOLLOW_LINKS};
 
     // The path object represented by this instance
@@ -140,7 +140,7 @@ public class Resource
         }
         catch (IOException e)
         {
-            LOG.trace("IGNORED", e);
+            //LOG.trace("IGNORED", e);
             return Instant.EPOCH;
         }
     }
