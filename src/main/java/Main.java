@@ -2,6 +2,7 @@ package ab.jpm;
 
 import ab.jpm.server.Server;
 import ab.jpm.ApiHandler;
+import ab.jpm.DataHandler;
 import ab.jpm.ResourceHandler;
 
 import java.nio.file.Files;
@@ -23,6 +24,7 @@ public class Main {
          * Handlers
          */
         server.addHandler(new ApiHandler());
+        server.addHandler(new DataHandler());
         server.addHandler(new ResourceHandler(rootDir, server));
 
         /*
