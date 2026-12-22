@@ -1,30 +1,30 @@
 /**
- *Déclaration de l'application jpApp
+ *Déclaration de l'application jpmApp
  */
-var jpApp = angular.module('jpApp', ['ngResource', 'ipcServices', 'ipcControllers']);
-var ipcServices = angular.module('ipcServices', ['ngTable','ngResource']);
-var ipcControllers = angular.module('ipcControllers', ['ngTable','ui.bootstrap','ui.router','dialogs.main']);
+var jpmApp = angular.module('jpmApp', ['ngResource', 'jpmServices', 'jpmControllers']);
+var jpmServices = angular.module('jpmServices', ['ngTable','ngResource']);
+var jpmControllers = angular.module('jpmControllers', ['ngTable','ui.bootstrap','ui.router','dialogs.main']);
 
 'use strict';
 
-ipcControllers.config(['$stateProvider', '$urlRouterProvider',
+jpmControllers.config(['$stateProvider', '$urlRouterProvider',
     function ($stateProvider,   $urlRouterProvider) {
         $urlRouterProvider.when('', '/rechercher');
 
         $stateProvider.state("rechercher", {
             url: '/rechercher',
             templateUrl: 'pages/recherche.html',
-            controller : 'ipcCtrl'
+            controller : 'jpmCtrl'
         })
         .state("ajouter",{
             url: '/ajouter',
             templateUrl: 'pages/ajout.html',
-            controller : 'ipcCtrl'
+            controller : 'jpmCtrl'
         })
         .state("verifier", {
             url: '/verifier',
             templateUrl:'pages/checkproperties.html',
-            controller : 'ipcCtrl'
+            controller : 'jpmCtrl'
         })
         .state("lister", {
             url: '/lister',
@@ -34,9 +34,9 @@ ipcControllers.config(['$stateProvider', '$urlRouterProvider',
     }]);
 
 
-ipcServices.factory('dgserver', ['$resource',
+jpmServices.factory('dgserver', ['$resource',
     function ($resource) {
-        return $resource('resource', {}, {
+        return $resource('/data', {}, {
             listdomains: {
                 method: 'GET',
                 params: {
@@ -153,7 +153,7 @@ ipcServices.factory('dgserver', ['$resource',
         });
 }]);
 
-ipcServices.factory('fileservice', ['$resource', function() {
+jpmServices.factory('fileservice', ['$resource', function() {
 
     var genDwarf = function(lines) {
         var content = "";
@@ -218,7 +218,7 @@ ipcServices.factory('fileservice', ['$resource', function() {
     };
 }]);
 
-ipcServices.factory('uimanager', ['dgserver', function(dgserver){
+jpmServices.factory('uimanager', ['dgserver', function(dgserver){
     var listversions = function() {
         return dgserver.listversions({},function(injectedList) {
             var versions = [];
@@ -290,6 +290,7 @@ ipcServices.factory('uimanager', ['dgserver', function(dgserver){
     };
 
     var listEnvAndPf = function() {
+            console.log("listEnvAndPf");
         var pfinfos = dgserver.listpf({}, function(injectedPL) {
             var allinfosList = envManager(injectedPL);
             return allinfosList;
@@ -316,34 +317,39 @@ ipcServices.factory('uimanager', ['dgserver', function(dgserver){
     var envManager = function (pfl) {
         var platformlist = pfl;
         var envList = [];
-        var countryList = [];
+        var countryList = ["FR", "ES" ];
         var domainList = dgserver.listdomains({});
         var pfToEnvMap = {};
 
         var envListArr = [];
-        var countryListArr = [];
+        //var countryListArr = [];
+        var countryListArr = ["FR", "ES" ];
 
+        console.log("countries 1 :");
+        console.log(countryList);
         for (var i = 0; i < pfl.length; i++) {
             if ($.inArray(pfl[i].environment, envListArr) == -1) {
                 envListArr.push(pfl[i].environment);
             }
-            if ($.inArray(pfl[i].country, countryListArr) == -1) {
-                countryListArr.push(pfl[i].country);
-            }
+            //if ($.inArray(pfl[i].country, countryListArr) == -1) {
+            //    countryListArr.push(pfl[i].country);
+            //}
              pfToEnvMap[pfl[i].platform] = pfl[i];
         }
 
-        for (var i = 0; i < countryListArr.length; i++) {
-            countryList.push({
-                name: countryListArr[i]
-            });
-        }
+        //for (var i = 0; i < countryListArr.length; i++) {
+        //    countryList.push({
+        //        name: countryListArr[i]
+        //    });
+        //}
         for (var i = 0; i < envListArr.length; i++) {
             envList.push({
                 name: envListArr[i]
             });
         }
 
+        console.log("countries 2 :");
+        console.log(countryList);
 
 
         var getEnvList = function(country) {
@@ -415,6 +421,7 @@ ipcServices.factory('uimanager', ['dgserver', function(dgserver){
             return templateList;
         };
 
+        console.log(countryList);
         return {
             platformlist : platformlist,
             envList : envList,
@@ -444,7 +451,7 @@ ipcServices.factory('uimanager', ['dgserver', function(dgserver){
     };
 }]);
 
-ipcServices.factory('ngTableParamBuilder', ['$filter','ngTableParams', function ($filter, ngTableParams) {
+jpmServices.factory('ngTableParamBuilder', ['$filter','ngTableParams', function ($filter, ngTableParams) {
     var build = function(propertiesList,nbperpage) {
         var ngtableparams = new ngTableParams({
                 page: 1, // show first page
@@ -486,7 +493,7 @@ ipcServices.factory('ngTableParamBuilder', ['$filter','ngTableParams', function 
 *   Controllers
 ************************************************************************/
 
-ipcControllers.controller('menuCtrl', ['$scope', '$location', function($scope,$location) {
+jpmControllers.controller('menuCtrl', ['$scope', '$location', function($scope,$location) {
     $scope.activateMenu = function(page)
     {
         var currentRoute = $location.path().substring(1) || 'rechercher';
@@ -496,10 +503,11 @@ ipcControllers.controller('menuCtrl', ['$scope', '$location', function($scope,$l
 }]);
 
 //Déclaration du "controller"
-ipcControllers.controller('ipcCtrl', ['$scope', '$filter', '$modal', '$http', 'ngTableParams', 'uimanager','dgserver','dialogs', 'fileservice',
+jpmControllers.controller('jpmCtrl', ['$scope', '$filter', '$modal', '$http', 'ngTableParams', 'uimanager','dgserver','dialogs', 'fileservice',
     function ($scope, $filter, $modal, $http, ngTableParams, uimanager, dgserver, dialogs, fileservice)
       {
 
+      console.log("jpmCtrl");
         $scope.launchConfirmDialog = function (properties, OnOK_fct, OnKO_fct) {
             var dlg = dialogs.create('pages/propertiesListing.html','confirmDialogCtrl',{'properties' : properties},'lg');
             dlg.result.then(OnOK_fct,OnKO_fct);
@@ -565,34 +573,41 @@ ipcControllers.controller('ipcCtrl', ['$scope', '$filter', '$modal', '$http', 'n
         envManager = function (pfl) {
             $scope.platformlist = pfl;
             var envListArr = [];
-            var countryListArr = [];
+            //var countryListArr = [];
+            var countryListArr = ["FR", "ES" ];
 
             $scope.envList = [];
-            $scope.countryList = [];
+            $scope.countryList = ["FR", "ES" ];
             $scope.pfToEnvMap = {};
 
             $scope.domainList = dgserver.listdomains({});
+
+        console.log("countries 3 :");
+        console.log(countryList);
+        console.log($scope.countryList);
 
             for (var i = 0; i < pfl.length; i++) {
                 if ($.inArray(pfl[i].environment, envListArr) == -1) {
                     envListArr.push(pfl[i].environment);
                 }
-                if ($.inArray(pfl[i].country, countryListArr) == -1) {
-                    countryListArr.push(pfl[i].country);
-                }
+                //if ($.inArray(pfl[i].country, countryListArr) == -1) {
+                //    countryListArr.push(pfl[i].country);
+                //}
                  $scope.pfToEnvMap[pfl[i].platform] = pfl[i];
             }
 
-            for (var i = 0; i < countryListArr.length; i++) {
+            /* for (var i = 0; i < countryListArr.length; i++) {
                 $scope.countryList.push({
                     name: countryListArr[i]
                 });
-            }
+            } */
             for (var i = 0; i < envListArr.length; i++) {
                 $scope.envList.push({
                     name: envListArr[i]
                 });
             }
+        console.log("countries 4 :");
+        console.log(countryList);
 
         };
 
@@ -720,6 +735,7 @@ ipcControllers.controller('ipcCtrl', ['$scope', '$filter', '$modal', '$http', 'n
                 $scope.propertiesList = null;
                 $scope.enteredpropsParams.reload();
             }
+        console.log("menuCtrl");
         };
 
         $scope.saveProperties = function (propslist, onsuccess_fct) {
@@ -1010,9 +1026,10 @@ ipcControllers.controller('ipcCtrl', ['$scope', '$filter', '$modal', '$http', 'n
             }
         };
 
+      console.log("jpmCtrl exit");
     }
 ]);
-ipcControllers.controller('CheckPropertiesLogsModalCtrl', function ($scope, $modalInstance, propertieschecker,serviceurl) {
+jpmControllers.controller('CheckPropertiesLogsModalCtrl', function ($scope, $modalInstance, propertieschecker,serviceurl) {
 
     $scope.scriptlog = [];
     // handles the callback from the received event
@@ -1047,7 +1064,7 @@ ipcControllers.controller('CheckPropertiesLogsModalCtrl', function ($scope, $mod
 });
 
 
-ipcControllers.controller('listPropertiesCtrl', ['$scope', '$filter', '$modal', '$http', 'ngTableParams', 'dgserver','dialogs', 'fileservice',
+jpmControllers.controller('listPropertiesCtrl', ['$scope', '$filter', '$modal', '$http', 'ngTableParams', 'dgserver','dialogs', 'fileservice',
     function ($scope, $filter, $modal, $http, ngTableParams, dgserver, dialogs, fileservice)
       {
 
@@ -1203,7 +1220,7 @@ ipcControllers.controller('listPropertiesCtrl', ['$scope', '$filter', '$modal', 
     }
 ]);
 
-ipcControllers.controller('InfosModalCtrl', function ($scope, $filter, $modalInstance, ngTableParams, dgserver, uimanager, infos) {
+jpmControllers.controller('InfosModalCtrl', function ($scope, $filter, $modalInstance, ngTableParams, dgserver, uimanager, infos) {
     console.log(infos);
     $scope.infos=infos;
 
@@ -1390,13 +1407,13 @@ ipcControllers.controller('InfosModalCtrl', function ($scope, $filter, $modalIns
 
 });
 
-ipcControllers.controller('ReusedPropertiesCtrl', function ($scope, ngTableParams, proplist){
+jpmControllers.controller('ReusedPropertiesCtrl', function ($scope, ngTableParams, proplist){
   console.log(proplist);
   $scope.proplist=proplist;
 
 });
 
-ipcControllers.controller('confirmDialogCtrl', function ($scope, $modalInstance, ngTableParams, data) {
+jpmControllers.controller('confirmDialogCtrl', function ($scope, $modalInstance, ngTableParams, data) {
         console.log(data);
         $scope.infos=data;
 
