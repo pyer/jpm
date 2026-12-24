@@ -12,6 +12,10 @@ target
 
 # Nodejs modules
 node_modules
+package-lock.json
+
+# Bootstrap dist
+bootstrap-5.3.9
 
 # BlueJ files
 *.ctxt

@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#000000" />
     <title>Java Properties Manager</title>
     <link rel="stylesheet" href="bootstrap-5.3.9/bootstrap.css">
-    <link rel="stylesheet" href="jpm.css">
+    <link rel="stylesheet" href="css/jpm.css">
     <script src="bootstrap-5.3.9/bootstrap.bundle.js"></script>
 
   </head>
@@ -17,7 +17,7 @@
 
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
       <div class="navbar-brand fs-1 col">Java properties manager
-        <span class="fs-6">version 1.0</span>
+        <span class="fs-6">1.0</span>
       </div>
 
       <div class="collapse navbar-collapse bs-primary-bg-subtle" id="navbarSupportedContent">
@@ -51,53 +51,8 @@
       </div>
     </nav>
 
-
-    <div class="container-fluid">
-        <form class="form-bar row" name="filter">
-                        <div class="form-group col">
-                            <label class="form-label" for="ENV">Environnement</label>
-                            <select class="form-select" aria-label="ENV" id="ENV">
-                              <option selected>Tous</option>
-                              <option value="1">DEV</option>
-                              <option value="2">UAT</option>
-                              <option value="3">QUA</option>
-                              <option value="4">Prod</option>
-                            </select>
-                        </div>
-                        <div class="form-group col">
-                            <label class="form-label" for="ROLE">Role</label>
-                            <select class="form-select" aria-label="ROLE" id="ROLE">
-                              <option selected>Tous</option>
-                              <option value="1">Application</option>
-                              <option value="2">Database</option>
-                            </select>
-                        </div>
-                        <div class="form-group col">
-                            <label class="form-label" for="SRV">Serveur</label>
-                            <select class="form-select" aria-label="SRV" id="SRV">
-                              <option selected>Tous</option>
-                              <option value="1">DEV1</option>
-                              <option value="2">DEV2</option>
-                              <option value="3">DEV3</option>
-                              <option value="4">UAT1</option>
-                              <option value="5">UAT2</option>
-                              <option value="6">QUA</option>
-                              <option value="7">Prod</option>
-                            </select>
-                        </div>
-                        <div class="form-group col">
-                            <label class="form-label" for="version">Version</label>
-                            <input class="form-control" type="text" name="version" id="version" />
-                        </div>
-        </form>
-        <div class="row invisible">
-            <pre class="bg-danger">{{serverresponse.servererror.data}}</pre>
-        </div>
-
-        <div id="root">
-        </div>
-
+    <div class="container-fluid" id="root">
     </div>
-    <!--script type="module" src="jpm.jsx"></script-->
+    <script type="module" src="jsx/jpm.jsx"></script>
   </body>
 </html>
