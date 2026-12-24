@@ -10,12 +10,10 @@ target
 # Log file
 *.log
 
-# Nodejs modules
+# Nodejs files
 node_modules
 package-lock.json
-
-# Bootstrap dist
-bootstrap-5.3.9
+dist
 
 # BlueJ files
 *.ctxt

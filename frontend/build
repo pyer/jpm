@@ -1,0 +1,9 @@
+#/bin/bash
+npm run build
+if [ -d ../target ]
+then
+  cp -r dist/* ../target/
+else
+  echo "Error: target not found !"
+  echo "  The frontend must be build before the frontend."
+fi

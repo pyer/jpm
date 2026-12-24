@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="images/java.svg" />
+    <!--link rel="icon" type="image/ico" href="images/favicon.ico" /-->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <title>Java Properties Manager</title>
+    <link rel="stylesheet" href="css/bootstrap-5.3.9.css">
+    <link rel="stylesheet" href="css/jpm.css">
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this.</noscript>
+
+    <nav class="navbar navbar-expand-lg navbar-light">
+      <div class="navbar-brand fs-1 col">Java properties manager
+        <span class="fs-6">1.0</span>
+      </div>
+
+      <div class="collapse navbar-collapse bs-primary-bg-subtle" id="navbarSupportedContent">
+        <ul class="nav nav-pills col gap-3">
+          <li class="nav-item active">
+            <button class="btn btn-primary" type="submit">Lister</button>
+          </li>
+          <li class="nav-item">
+            <button class="btn btn-primary" type="submit">Vérifier</button>
+          </li>
+          <li class="nav-item">
+            <button class="btn btn-primary" type="submit">Ajouter</button>
+          </li>
+        </ul>
+
+        <div>
+            <button class="btn flag-fr" type="button"></button>
+            <button class="btn flag-gb" type="button"></button>
+            <!-- button class="btn flag-us" type="button"></button -->
+        </div>
+        <div class="col">
+          <form class="input-group p-3" id="search">
+            <input id="search" class="form-control" type="search" placeholder="..." aria-label="Search">
+            <button class="btn btn-primary" type="submit">Search</button>
+          </form>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container-fluid" id="root">
+    </div>
+    <script type="module" src="jsx/jpm.jsx"></script>
+  </body>
+</html>
