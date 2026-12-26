@@ -33,24 +33,37 @@ button:focus {
     margin-bottom: 0;
 }
 
-.flag-fr {
-  background-image: url("../images/fr.svg");
+
+.flag {
+  background-color: transparent;
   background-repeat: no-repeat;
   border-radius: 0;
   padding: 0.75rem 1.25rem;
+}
+
+.flag:focus {
+  background-color: transparent;
+}
+
+.flag-fr {
+  background-image: url("../images/fr.svg");
 }
 
 .flag-gb {
   background-image: url("../images/gb.svg");
-  background-repeat: no-repeat;
-  border-radius: 0;
-  padding: 0.75rem 1.25rem;
 }
 
 .flag-us {
   background-image: url("../images/us.svg");
-  background-repeat: no-repeat;
-  border-radius: 0;
-  padding: 0.75rem 1.25rem;
+}
+
+/* Default value in case there is no cookie yet
+*/
+.fr {
+  display: initial;
+}
+
+.en {
+  display: none;
 }
 

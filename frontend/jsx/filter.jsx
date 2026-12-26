@@ -39,19 +39,22 @@ export default function Filter() {
                             <input className='form-control' type='text' name='version' id='version' />
                         </div>
                         <div className='form-group col'>
-                            <label className='form-label' htmlFor='ENV'>Environment</label>
+                            <label className='fr form-label' htmlFor='ENV'>Environnement</label>
+                            <label className='en form-label' htmlFor='ENV'>Environment</label>
                             <select className='form-select' defaultValue="Tous" id='ENV'>
                               {envList}
                             </select>
                         </div>
                         <div className='form-group col'>
-                            <label className='form-label' htmlFor='ROLE'>Role</label>
+                            <label className='fr form-label' htmlFor='ROLE'>Rôle</label>
+                            <label className='en form-label' htmlFor='ROLE'>Role</label>
                             <select className='form-select' defaultValue="Tous" id='ROLE'>
                               {rolesList}
                             </select>
                         </div>
                         <div className='form-group col'>
-                            <label className='form-label' htmlFor='SRV'>Server</label>
+                            <label className='fr form-label' htmlFor='SRV'>Serveur</label>
+                            <label className='en form-label' htmlFor='SRV'>Server</label>
                             <select className='form-select' defaultValue="Tous" id='SRV'>
                               {serversList}
                             </select>

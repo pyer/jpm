@@ -54,9 +54,11 @@ const properties = [
   server: '',
 }];
 
+  const propertiesHead = " ";
+
   const propertiesList = properties.map(prop =>
       <tr key={prop.id}>
-        <th scope="row">{prop.id}</th>
+        <th>{prop.id}</th>
         <td>{prop.name}</td>
         <td>{prop.value}</td>
         <td>{prop.env}</td>
@@ -69,12 +71,12 @@ const properties = [
     <table className='table opacity-75'>
       <thead>
         <tr>
-          <th scope='col'>#</th>
-          <th scope='col'>Name</th>
-          <th scope='col'>Value</th>
-          <th scope='col'>Env</th>
-          <th scope='col'>Role</th>
-          <th scope='col'>Server</th>
+          <th>#</th>
+          <th>Nom</th>
+          <th>Valeur</th>
+          <th>Env</th>
+          <th>Rôle</th>
+          <th>Serveur</th>
         </tr>
       </thead>
       <tbody>
