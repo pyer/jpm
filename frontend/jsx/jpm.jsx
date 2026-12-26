@@ -7,9 +7,13 @@ import Message    from './message.jsx'
 import Properties from './properties.jsx'
 
 
+console.log("JPM");
+var lang = document.cookie;
+console.log("Cookie : %s", lang);
+
 createRoot(document.getElementById('lang')).render(
   <StrictMode>
-    <Lang />
+    <Lang lang={lang}/>
   </StrictMode>
 )
 
@@ -27,5 +31,5 @@ function JPM() {
         <Properties />
     </>
     )
-
 }
+
