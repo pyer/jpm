@@ -1,6 +1,16 @@
 // properties.js
 //
-export default function Properties() {
+//import { useEffect, useState } from "react";
+
+export default function Properties({lang}) {
+
+//    const [lang, setLang] = useState(document.cookie);
+
+/*
+    useEffect(() => {
+//      setLang(document.cookie);
+    }, [lang]); // Dependency-array
+*/
 
 const properties = [
 {
@@ -54,11 +64,60 @@ const properties = [
   server: '',
 }];
 
-  const propertiesHead = " ";
+  function Head() {
+      if (lang === 'lang=en_US') {
+        console.log('head true ' + lang);
+        return(
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Value</th>
+          <th>Env</th>
+          <th>Role</th>
+          <th>Server</th>
+        </tr>)
+      } else {
+        console.log('head false ' + lang);
+        return(
+        <tr>
+          <th>#</th>
+          <th>Nom</th>
+          <th>Valeur</th>
+          <th>Env</th>
+          <th>Rôle</th>
+          <th>Serveur</th>
+        </tr>
+      )
+      }
+  };
 
+
+/*
+  const frenchHeader = function() {
+      return (
+        <tr>
+          <th>#</th>
+          <th>Nom</th>
+          <th>Valeur</th>
+          <th>Env</th>
+          <th>Rôle</th>
+          <th>Serveur</th>
+        </tr>)};
+
+  const englishHeader = function() {
+      return (
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Value</th>
+          <th>Env</th>
+          <th>Role</th>
+          <th>Server</th>
+        </tr>)};
+*/
   const propertiesList = properties.map(prop =>
       <tr key={prop.id}>
-        <th>{prop.id}</th>
+        <td>{prop.id}</td>
         <td>{prop.name}</td>
         <td>{prop.value}</td>
         <td>{prop.env}</td>
@@ -69,21 +128,12 @@ const properties = [
   return (
     <>
     <table className='table opacity-75'>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Nom</th>
-          <th>Valeur</th>
-          <th>Env</th>
-          <th>Rôle</th>
-          <th>Serveur</th>
-        </tr>
-      </thead>
-      <tbody>
-        {propertiesList}
-      </tbody>
+      <thead><Head /></thead>
+      <tbody>{propertiesList}</tbody>
     </table>
     </>
   )
 }
 
+      /* <thead className='fr'>{frenchHeader}</thead>
+      <thead className='en'>{englishHeader}</thead> */
