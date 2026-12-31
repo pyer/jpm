@@ -4,14 +4,6 @@
 
 export default function Properties({lang}) {
 
-//    const [lang, setLang] = useState(document.cookie);
-
-/*
-    useEffect(() => {
-//      setLang(document.cookie);
-    }, [lang]); // Dependency-array
-*/
-
 const properties = [
 {
   id: 1,
@@ -65,8 +57,7 @@ const properties = [
 }];
 
   function Head() {
-      if (lang === 'lang=en_US') {
-        console.log('head true ' + lang);
+      if (lang === 'en') {
         return(
         <tr>
           <th>#</th>
@@ -77,7 +68,6 @@ const properties = [
           <th>Server</th>
         </tr>)
       } else {
-        console.log('head false ' + lang);
         return(
         <tr>
           <th>#</th>
@@ -91,30 +81,6 @@ const properties = [
       }
   };
 
-
-/*
-  const frenchHeader = function() {
-      return (
-        <tr>
-          <th>#</th>
-          <th>Nom</th>
-          <th>Valeur</th>
-          <th>Env</th>
-          <th>Rôle</th>
-          <th>Serveur</th>
-        </tr>)};
-
-  const englishHeader = function() {
-      return (
-        <tr>
-          <th>#</th>
-          <th>Name</th>
-          <th>Value</th>
-          <th>Env</th>
-          <th>Role</th>
-          <th>Server</th>
-        </tr>)};
-*/
   const propertiesList = properties.map(prop =>
       <tr key={prop.id}>
         <td>{prop.id}</td>
@@ -135,5 +101,3 @@ const properties = [
   )
 }
 
-      /* <thead className='fr'>{frenchHeader}</thead>
-      <thead className='en'>{englishHeader}</thead> */

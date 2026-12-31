@@ -2,8 +2,10 @@
 //
 export default function Filter({lang}) {
 
+  var all = (lang === "en" ? "All" : "Tous");
+
   const environments = [
-    { id: 0, name: '*' },
+    { id: 0, name: all },
     { id: 1, name: 'DEV' },
     { id: 2, name: 'UAT' },
     { id: 3, name: 'QUA' },
@@ -12,7 +14,7 @@ export default function Filter({lang}) {
   const envList = environments.map(env => <option key={env.id} value={env.id}>{env.name}</option>);
 
   const roles = [
-    { id: 0, name: '*' },
+    { id: 0, name: all },
     { id: 1, name: 'Application' },
     { id: 2, name: 'Database' },
     { id: 3, name: 'Monitoring' } ];
@@ -20,7 +22,7 @@ export default function Filter({lang}) {
   const rolesList = roles.map(role => <option key={role.id} value={role.id}>{role.name}</option>);
 
   const servers = [
-    { id: 0, name: '*' },
+    { id: 0, name: all },
     { id: 1, name: 'DEV1' },
     { id: 2, name: 'DEV2' },
     { id: 3, name: 'DEV3' },
@@ -31,9 +33,9 @@ export default function Filter({lang}) {
 
   const serversList = servers.map(srv => <option key={srv.id} value={srv.id}>{srv.name}</option>);
 
-  var envLabel  = (lang === "lang=en_US" ? "Environment" : "Environnement");
-  var roleLabel = (lang === "lang=en_US" ? "Role" : "Rôle");
-  var srvLabel  = (lang === "lang=en_US" ? "Server" : "Serveur");
+  var envLabel  = (lang === "en" ? "Environment" : "Environnement");
+  var roleLabel = (lang === "en" ? "Role" : "Rôle");
+  var srvLabel  = (lang === "en" ? "Server" : "Serveur");
 
   return (
     <>
@@ -44,19 +46,19 @@ export default function Filter({lang}) {
                         </div>
                         <div className='form-group col'>
                             <label className='form-label' htmlFor='ENV'>{envLabel}</label>
-                            <select className='form-select' defaultValue="*" id='ENV'>
+                            <select className='form-select' id='ENV'>
                               {envList}
                             </select>
                         </div>
                         <div className='form-group col'>
                             <label className='form-label' htmlFor='ROLE'>{roleLabel}</label>
-                            <select className='form-select' defaultValue="*" id='ROLE'>
+                            <select className='form-select' id='ROLE'>
                               {rolesList}
                             </select>
                         </div>
                         <div className='form-group col'>
                             <label className='form-label' htmlFor='SRV'>{srvLabel}</label>
-                            <select className='form-select' defaultValue="*" id='SRV'>
+                            <select className='form-select' id='SRV'>
                               {serversList}
                             </select>
                         </div>

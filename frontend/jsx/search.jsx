@@ -2,7 +2,7 @@
 
 export default function Search({lang}) {
 
-  var label = (lang === "lang=en_US" ? "Search" : "Cherche");
+  var label = (lang === "en" ? "Search" : "Cherche");
 
   return (
         <div className="col">
