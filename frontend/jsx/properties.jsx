@@ -2,6 +2,18 @@
 //
 //import { useEffect, useState } from "react";
 
+/*
+export function selectedEnv() {
+  console.log("change env");
+}
+*/
+
+export function updateProperties(version, env, role, server)
+{
+  console.log("updateProperties");
+//  Properties(lang='en');
+}
+
 export default function Properties({lang}) {
 
 const properties = [
